@@ -20,27 +20,18 @@ import TrendingUpRoundedIcon from '@mui/icons-material/TrendingUpRounded';
 import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
 
-// ─── Client Logo Imports ──────────────────────────────────────────────
-import logo7Star from '../assets/client-logos/7star.jpeg';
-import logoAbdullah from '../assets/client-logos/Abdullah.png';
-import logoAlRahman from '../assets/client-logos/alrahman.jpeg';
-import logoBabbuHotel from '../assets/client-logos/Babbu_Hotel.png';
-import logoBurhanpur from '../assets/client-logos/burhanpur.jpeg';
-import logoDahiyaMomos from '../assets/client-logos/Dahiya_Momos.png';
-import logoDarshanTowers from '../assets/client-logos/Darshan_Towers.png';
-import logoFouShack from '../assets/client-logos/Fou_Shack.png';
-import logoHyderabadBiryani from '../assets/client-logos/Hyderabad_Biryani.png';
-import logoMrSalad from '../assets/client-logos/Mr_salad.png';
-import logoMrSandwich from '../assets/client-logos/Mr_sandwich.png';
-import logoMullaji from '../assets/client-logos/Mullaji.png';
-import logoNanania from '../assets/client-logos/nanania.jpeg';
-import logoNirvana from '../assets/client-logos/Nirvana.png';
-import logoOishi from '../assets/client-logos/oishi.jpeg';
-import logoPintuSaoji from '../assets/client-logos/Pintu_Saoji.png';
-import logoRoyalDumBiryani from '../assets/client-logos/royaldumbiryani.jpeg';
-import logoShabanaBakery from '../assets/client-logos/Shabana_Bakery.png';
-import logoShrutiRestaurant from '../assets/client-logos/Shruti_Restaurant.png';
-import logoSuryakantSaoji from '../assets/client-logos/Suryakant_Saoji.png';
+import { BUILT_IN_LOGOS, useClientLogos, type ClientLogo } from '../data/clientLogos';
+
+// Testimonial avatars use the bundled logos directly. The carousel reads the
+// admin-managed list via useClientLogos().
+const logoBabbuHotel       = BUILT_IN_LOGOS.babbuHotel.src;
+const logoPintuSaoji       = BUILT_IN_LOGOS.pintuSaoji.src;
+const logoOishi            = BUILT_IN_LOGOS.oishi.src;
+const logoHyderabadBiryani = BUILT_IN_LOGOS.hyderabadBiryani.src;
+const logoAbdullah         = BUILT_IN_LOGOS.abdullah.src;
+const logoShabanaBakery    = BUILT_IN_LOGOS.shabanaBakery.src;
+const logoMrSandwich       = BUILT_IN_LOGOS.mrSandwich.src;
+const logoMrSalad          = BUILT_IN_LOGOS.mrSalad.src;
 
 const SectionContainer = styled(Box)(({ theme }) => ({
   position: 'relative',
@@ -225,37 +216,22 @@ const NavArrowButton = styled(IconButton)(({ theme }) => ({
   },
 }));
 
-// ─── Client Logo Data: Divided into Distinct Sets for Row 1 & Row 2 ───
+// ─── Client Logo Carousel Data ────────────────────────────────────────
 
-const clientLogosRow1 = [
-  { src: logo7Star,           alt: '7 Star' },
-  { src: logoAbdullah,        alt: 'Abdullah' },
-  { src: logoAlRahman,        alt: 'Al Rahman' },
-  { src: logoBabbuHotel,      alt: 'Babbu Hotel' },
-  { src: logoBurhanpur,       alt: 'Burhanpur' },
-  { src: logoDahiyaMomos,     alt: 'Dahiya Momos' },
-  { src: logoDarshanTowers,   alt: 'Darshan Towers' },
-  { src: logoFouShack,        alt: 'Fou Shack' },
-  { src: logoHyderabadBiryani,alt: 'Hyderabad Biryani' },
-  { src: logoMrSalad,         alt: 'Mr Salad' },
-];
-
-const clientLogosRow2 = [
-  { src: logoMrSandwich,      alt: 'Mr Sandwich' },
-  { src: logoMullaji,         alt: 'Mullaji' },
-  { src: logoNanania,         alt: 'Nanania' },
-  { src: logoNirvana,         alt: 'Nirvana' },
-  { src: logoOishi,           alt: 'Oishi' },
-  { src: logoPintuSaoji,      alt: 'Pintu Saoji' },
-  { src: logoRoyalDumBiryani, alt: 'Royal Dum Biryani' },
-  { src: logoShabanaBakery,   alt: 'Shabana Bakery' },
-  { src: logoShrutiRestaurant,alt: 'Shruti Restaurant' },
-  { src: logoSuryakantSaoji,  alt: 'Suryakant Saoji' },
-];
-
-// Each row repeated 4 times so the two 50% translation halves loop seamlessly on any viewport
-const logosRow1 = [...clientLogosRow1, ...clientLogosRow1, ...clientLogosRow1, ...clientLogosRow1];
-const logosRow2 = [...clientLogosRow2, ...clientLogosRow2, ...clientLogosRow2, ...clientLogosRow2];
+/**
+ * Splits the admin-managed logos into the two marquee rows and repeats each row
+ * (an even number of times, enough to fill wide screens) so the -50% translation
+ * loops seamlessly.
+ */
+const buildMarqueeRows = (logos: ClientLogo[]): [ClientLogo[], ClientLogo[]] => {
+  const half = Math.ceil(logos.length / 2);
+  const repeat = (row: ClientLogo[]) => {
+    if (row.length === 0) return row;
+    const copies = Math.max(4, Math.ceil(24 / row.length / 2) * 2);
+    return Array.from({ length: copies }, () => row).flat();
+  };
+  return [repeat(logos.slice(0, half)), repeat(logos.slice(half))];
+};
 
 // ─── Merchant Testimonials Data ───────────────────────────────────────
 
@@ -367,6 +343,7 @@ const CaseStudiesSection: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(0);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const [logosRow1, logosRow2] = buildMarqueeRows(useClientLogos());
 
   const itemsPerPage = isMobile ? 1 : 2;
   const totalPages = Math.ceil(merchantTestimonials.length / itemsPerPage);
@@ -419,6 +396,8 @@ const CaseStudiesSection: React.FC = () => {
       {/* Marquee — full-bleed: breaks out of any container */}
       <Box
         sx={{
+          // Hidden when an admin has removed every logo
+          display: logosRow1.length ? 'block' : 'none',
           width: '100%',
           overflow: 'hidden',
           position: 'relative',
@@ -452,8 +431,8 @@ const CaseStudiesSection: React.FC = () => {
           <Box sx={{ overflow: 'visible' }}>
             <MarqueeTrack className="scroll-left">
               {logosRow1.map((logo, i) => (
-                <LogoPill key={`r1-${logo.alt}-${i}`}>
-                  <img src={logo.src} alt={logo.alt} />
+                <LogoPill key={`r1-${logo.id}-${i}`}>
+                  <img src={logo.src} alt={logo.name} />
                 </LogoPill>
               ))}
             </MarqueeTrack>
@@ -463,8 +442,8 @@ const CaseStudiesSection: React.FC = () => {
           <Box sx={{ overflow: 'visible', mt: '8px !important' }}>
             <MarqueeTrack className="scroll-right">
               {logosRow2.map((logo, i) => (
-                <LogoPill key={`r2-${logo.alt}-${i}`}>
-                  <img src={logo.src} alt={logo.alt} />
+                <LogoPill key={`r2-${logo.id}-${i}`}>
+                  <img src={logo.src} alt={logo.name} />
                 </LogoPill>
               ))}
             </MarqueeTrack>
