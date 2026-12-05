@@ -7,3 +7,7 @@ declare module '*.gif';
 declare module '*.bmp';
 declare module '*.tiff';
 declare module '*.svg';
+interface ImportMetaEnv {
+  /** PBKDF2 hash of the admin portal password, from the git-ignored .env.local. */
+  readonly VITE_ADMIN_PASSWORD_HASH?: string;
+}

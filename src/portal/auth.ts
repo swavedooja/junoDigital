@@ -1,7 +1,7 @@
 // ─── Portal authentication (MOCK) ────────────────────────────────────
 //
 // ⚠️ Placeholder only. Everything here runs in the browser, so it protects nothing.
-// The admin login is hard-coded, and merchant logins come from the admin-managed
+// The admin password hash comes from .env.local (see ADMIN_PASSWORD_HASH), and merchant logins come from the admin-managed
 // merchant list in localStorage (src/data/merchants.ts). Replace signIn/getSession
 // with a real auth backend before any real merchant or admin data is shown.
 
@@ -23,13 +23,40 @@ export type SignInResult =
   | { ok: true; session: Session }
   | { ok: false; reason: 'invalid' | 'suspended' };
 
-const ADMIN_CREDENTIALS = { username: 'admin', password: 'admin234' };
+const ADMIN_USERNAME = 'admin';
+
+/**
+ * The admin password is never in the repo (it's public). `.env.local` (git-ignored) holds
+ * a PBKDF2-SHA256 hash, `pbkdf2-sha256:<iterations>:<salt b64>:<hash b64>`, made with
+ * `node scripts/set-admin-password.mjs`. With no hash configured, admin sign-in is disabled.
+ */
+const ADMIN_PASSWORD_HASH: string = import.meta.env.VITE_ADMIN_PASSWORD_HASH ?? '';
+
+const fromBase64 = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+
+const verifyPasswordHash = async (password: string, stored: string): Promise<boolean> => {
+  const [scheme, iterations, salt, expected] = stored.split(':');
+  if (scheme !== 'pbkdf2-sha256' || !iterations || !salt || !expected || !crypto?.subtle) return false;
+  try {
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+    const bits = new Uint8Array(
+      await crypto.subtle.deriveBits(
+        { name: 'PBKDF2', hash: 'SHA-256', salt: fromBase64(salt), iterations: Number(iterations) },
+        key,
+        256,
+      ),
+    );
+    const want = fromBase64(expected);
+    if (want.length !== bits.length) return false;
+    let diff = 0;
+    for (let i = 0; i < bits.length; i += 1) diff |= bits[i] ^ want[i];
+    return diff === 0;
+  } catch {
+    return false;
+  }
+};
 
 const storageKey = (portal: Portal) => `juno-portal-session:${portal}`;
-
-/** Demo credentials, shown on the login page in local development only. */
-export const getDemoCredentials = (portal: Portal) =>
-  portal === 'admin' ? ADMIN_CREDENTIALS : { username: 'merchant', password: 'merchant234' };
 
 /**
  * The current session for a portal, or null. Checks the tab (session) store, then the
@@ -52,10 +79,11 @@ export const getSession = (portal: Portal): Session | null => {
   }
 };
 
-const check = (portal: Portal, username: string, password: string): SignInResult => {
+const check = async (portal: Portal, username: string, password: string): Promise<SignInResult> => {
   const signedInAt = new Date().toISOString();
   if (portal === 'admin') {
-    if (username.trim() !== ADMIN_CREDENTIALS.username || password !== ADMIN_CREDENTIALS.password) {
+    const passwordOk = await verifyPasswordHash(password, ADMIN_PASSWORD_HASH);
+    if (username.trim() !== ADMIN_USERNAME || !passwordOk) {
       return { ok: false, reason: 'invalid' };
     }
     return { ok: true, session: { portal, username: 'admin', displayName: 'Admin', signedInAt } };
@@ -82,7 +110,7 @@ export const signIn = async (
 ): Promise<SignInResult> => {
   // Simulated network latency so the loading state behaves like the real thing.
   await new Promise((resolve) => setTimeout(resolve, 650));
-  const result = check(portal, username, password);
+  const result = await check(portal, username, password);
   if (result.ok) {
     try {
       (remember ? localStorage : sessionStorage).setItem(storageKey(portal), JSON.stringify(result.session));

@@ -22,7 +22,7 @@ import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import KeyboardCapslockRoundedIcon from '@mui/icons-material/KeyboardCapslockRounded';
-import { getDemoCredentials, getSession, signIn, type Portal } from './auth';
+import { getSession, signIn, type Portal } from './auth';
 import { PORTALS, SUPPORT_EMAIL, SUPPORT_PHONE } from './portalConfig';
 import { BrandMark, GoldButton, PortalBadge, ThemeToggle, usePageMeta } from './PortalChrome';
 
@@ -167,7 +167,6 @@ const LoginPage: React.FC<LoginPageProps> = ({ portal }) => {
     setCapsLockOn(event.getModifierState('CapsLock'));
   };
 
-  const demo = getDemoCredentials(portal);
   const year = new Date().getFullYear();
 
   return (
@@ -445,16 +444,6 @@ const LoginPage: React.FC<LoginPageProps> = ({ portal }) => {
                 )}
               </GoldButton>
             </Box>
-
-            {import.meta.env.DEV && (
-              <Typography
-                variant="caption"
-                component="p"
-                sx={{ mt: 3, color: 'text.secondary', textAlign: 'center' }}
-              >
-                Dev only, demo login: <b>{demo.username}</b> / <b>{demo.password}</b>
-              </Typography>
-            )}
           </Box>
         </Box>
 
