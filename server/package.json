@@ -1,0 +1,17 @@
+{
+  "name": "juno-insights-server",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Local-only POC: Swiggy connector (Playwright), SQLite store and Express API for the Juno Insights merchant dashboard.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "swiggy:discover": "node scripts/swiggy-discover.mjs",
+    "swiggy:summarize": "node scripts/swiggy-summarize.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.65.2"
+  }
+}

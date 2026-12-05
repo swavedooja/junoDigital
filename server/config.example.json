@@ -1,0 +1,11 @@
+{
+  "swiggy": {
+    "portalUrl": "https://partner.swiggy.com/",
+    "browserChannel": "chrome",
+    "outlet": {
+      "id": "00000",
+      "name": "Restaurant name",
+      "locality": "Area, City"
+    }
+  }
+}

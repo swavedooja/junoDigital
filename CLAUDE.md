@@ -95,8 +95,8 @@ The nav links live in **two places** (`Navigation.tsx` ~L107 and `Footer.tsx` ~L
 
 - `.github/workflows/deploy.yml`: on push to `main`, runs `npm ci` → `npm run build` → GitHub Pages.
   Pushing to `main` **publishes the live site**. Do feature work on branches.
-- ⚠️ The workflow uses **Node 18**, but Vite 7 needs Node 20.19+. If CI fails, check this first
-  (locally Node is v22).
+- ⚠️ The workflow uses **Node 18**. Vite 7 officially needs Node 20.19+, yet deploys still pass
+  (last checked 2026-12-04). Bump it to 20 before it breaks (Phase 0 of the plan). Locally Node is v22.
 - ⚠️ `npm run deploy` runs `git add . && git commit && git push origin main`, so it commits
   everything in the working tree. Don't run it.
 - `dist/` is not in `.gitignore`. Avoid committing build output by accident.
@@ -120,7 +120,9 @@ Merchants use `<site>/merchant`, Juno staff use `<site>/admin`. Each opens on a 
 sign-in the user lands on `/<portal>/dashboard`, which is a **placeholder** until the dashboards are designed.
 
 - `auth.ts`: **mock** auth, all in the browser, so it protects nothing. Admin login is hard-coded
-  (`admin`/`admin234`). Merchant logins come from the admin-managed merchant list
+  (username `admin`). The password is **not in the repo**: `.env.local` (git-ignored) holds
+  `VITE_ADMIN_PASSWORD_HASH`, a PBKDF2 hash set with `node scripts/set-admin-password.mjs`. With no hash,
+  admin sign-in is disabled (fails closed), which is also what a CI build without the variable gets. Merchant logins come from the admin-managed merchant list
   (`src/data/merchants.ts`; seed keeps `merchant`/`merchant234`). A suspended merchant gets a
   `suspended` result only after the right password, and an existing merchant session ends as soon as that
   merchant is removed or suspended. Each portal accepts only its own credentials. The session is stored
@@ -137,7 +139,7 @@ sign-in the user lands on `/<portal>/dashboard`, which is a **placeholder** unti
   field was wrong); the password is cleared and refocused after a failure; show/hide password; Caps Lock
   warning; "Forgot password?" expands support contacts; loading state disables the form;
   `autoComplete` username/current-password; an already signed-in visitor skips to the dashboard.
-  Demo credentials are printed under the form only when `import.meta.env.DEV`.
+  No credentials are ever shown on screen, not even in development.
 - `PortalDashboard.tsx`: merchant placeholder with header (brand, badge, "Signed in as", theme toggle,
   Sign out). Replace its body when the merchant dashboard is designed.
 - `admin/`: the **Admin Console**, where admin sign-in lands (`/admin/merchants`). `AdminLayout` is a
@@ -160,12 +162,48 @@ sign-in the user lands on `/<portal>/dashboard`, which is a **placeholder** unti
 Verified in headless Chrome (desktop 1440 / mobile 390, dark and light): guard redirects, validation,
 wrong password, admin credentials rejected on merchant, login → dashboard, sign out.
 
-## Active work: Analytics Dashboard (`feature/analytics-dashboard` branch)
+## Active work: Juno Insights merchant portal (`feature/analytics-dashboard` branch)
 
-Branched from `main` at `fce8bdf`. Done: the portal logins and the Admin Console (merchants + client
-logos). The Admin Console has not been checked in a
-browser yet. Next: design the merchant dashboard (and any admin analytics) with the user. Constraints:
-- The site is static (GitHub Pages) with no backend or database, so dashboard data must come from a
-  third-party analytics service (e.g. GA4 / Plausible / Clarity), a hosted backend, or mock data.
-- Real merchant or admin data needs real server-side auth first (see `auth.ts` warning).
-- Nothing on the site is tracked today: no analytics script, and contact submissions are dropped.
+Goal: turn `/merchant` into an analytics portal showing each restaurant's combined Zomato + Swiggy
+data. Read these before working on it:
+`docs/merchant-requirements.md`, `docs/merchant-architecture.md`,
+`docs/merchant-implementation-plan.md`, `docs/platform-discovery-checklist.md`.
+
+Done: portal logins and the Admin Console (merchants + client logos), browser-local mock data only.
+Next: Phase 0 and Phase 2 of the plan, while the business runs platform discovery.
+
+### Rules for portal work
+
+- **The marketing site must not change.** Code under `src/components/` and `src/LandingPage.tsx`
+  must not import from `src/portal/`, `src/api/` or `server/`. Every portal page is a `React.lazy` route.
+  Portal-only dependencies (Recharts, React Query) are imported only under `src/portal/`. After a
+  portal change, check that the landing page's chunk sizes in `npm run build` haven't grown.
+- **The public site never calls the API.** If the API is down, junodigital.in must still work fully.
+- **The repo is public.** Never commit secrets, real merchant data, real exports, or credentials,
+  including in test fixtures (anonymise them). Server secrets live only in host env vars.
+- **No platform credential or token ever reaches the browser.** Platform integrations are
+  read-only.
+- **Never invent Zomato or Swiggy endpoints, report columns or page selectors.** Connectors and
+  parsers are written only from evidence recorded through `platform-discovery-checklist.md`. If
+  it isn't recorded, ask.
+- **Money** is integer paise. **Time** is stored in UTC and shown in IST. Imports are idempotent.
+- **Tenant isolation:** merchant data queries always scope by the session's `merchantId` on the
+  server, and each new endpoint gets a test proving merchant A can't read merchant B.
+- Keep `signIn`/`getSession`/`signOut` signatures in `src/portal/auth.ts` when moving to real auth.
+- **POC stack (decided 2026-12-05, replaces the Supabase plan for now):** everything runs locally.
+  `server/` is its own npm package (Node 22 ESM `.mjs`, no TypeScript) with a Playwright Swiggy
+  connector, SQLite through Node's built-in `node:sqlite`, and an Express API (Phase 2). The dashboard is
+  `/merchant` with Recharts (Phase 3). Scope: one authorised Swiggy outlet. See section 0a of the
+  architecture doc and `server/README.md`. Don't add Redis, microservices or a separate repo without
+  asking. Supabase is parked until deployment.
+- **Private data stays in `~/.juno-insights/`** (`JUNO_INSIGHTS_HOME`): outlet config, the browser
+  profile holding the Swiggy login, discovery captures, reports, extracts, `insights.db`. Never
+  copy anything from there into the repo. The outlet id and name go there too, not into code.
+- **Phase 1 status:** `npm run swiggy:discover` (you log in and browse; it records the portal's JSON
+  calls, downloads and snapshots) and `npm run swiggy:summarize` are ready. The extractor is written
+  only after a discovery run shows what the portal actually serves.
+- **Scraper safety:** read-only (navigate, read, download only; an allow-list guards every click);
+  owner credentials and saved sessions live only on the machine that runs `server/`; no selector is
+  written without a discovery capture, a codegen recording or a screenshot of the real portal.
+  Prefer a report export, then the portal's own JSON calls, then HTML selectors.
+- Update the four docs above in the same change when a decision in them changes.
