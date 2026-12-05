@@ -25,22 +25,29 @@ import logo7Star from '../assets/client-logos/7star.jpeg';
 import logoAbdullah from '../assets/client-logos/Abdullah.png';
 import logoAlRahman from '../assets/client-logos/alrahman.jpeg';
 import logoBabbuHotel from '../assets/client-logos/Babbu_Hotel.png';
+import logoBombaywala from '../assets/client-logos/bombaywala.jpg';
 import logoBurhanpur from '../assets/client-logos/burhanpur.jpeg';
+import logoChaapGuru from '../assets/client-logos/chaap-guru.jpg';
 import logoDahiyaMomos from '../assets/client-logos/Dahiya_Momos.png';
 import logoDarshanTowers from '../assets/client-logos/Darshan_Towers.png';
 import logoFouShack from '../assets/client-logos/Fou_Shack.png';
+import logoGhatesFoodHub from '../assets/client-logos/ghates-food-hub.jpg';
 import logoHyderabadBiryani from '../assets/client-logos/Hyderabad_Biryani.png';
 import logoMrSalad from '../assets/client-logos/Mr_salad.png';
 import logoMrSandwich from '../assets/client-logos/Mr_sandwich.png';
 import logoMullaji from '../assets/client-logos/Mullaji.png';
+import logoMangaluruKitchen from '../assets/client-logos/mangaluru-kitchen.jpg';
 import logoNanania from '../assets/client-logos/nanania.jpeg';
+import logoNavyasKitchen from '../assets/client-logos/navyas-kitchen.jpg';
 import logoNirvana from '../assets/client-logos/Nirvana.png';
 import logoOishi from '../assets/client-logos/oishi.jpeg';
 import logoPintuSaoji from '../assets/client-logos/Pintu_Saoji.png';
+import logoRenuRestaurant from '../assets/client-logos/renu-restaurant.jpg';
 import logoRoyalDumBiryani from '../assets/client-logos/royaldumbiryani.jpeg';
 import logoShabanaBakery from '../assets/client-logos/Shabana_Bakery.png';
 import logoShrutiRestaurant from '../assets/client-logos/Shruti_Restaurant.png';
 import logoSuryakantSaoji from '../assets/client-logos/Suryakant_Saoji.png';
+import logoLovelysBakerSt from '../assets/client-logos/lovelys-baker-st.jpg';
 
 const SectionContainer = styled(Box)(({ theme }) => ({
   position: 'relative',
@@ -237,6 +244,8 @@ const clientLogosRow1 = [
   { src: logoDarshanTowers,   alt: 'Darshan Towers' },
   { src: logoFouShack,        alt: 'Fou Shack' },
   { src: logoHyderabadBiryani,alt: 'Hyderabad Biryani' },
+  { src: logoLovelysBakerSt,  alt: "Lovely's Baker St." },
+  { src: logoMangaluruKitchen,alt: 'The Mangaluru Kitchen' },
   { src: logoMrSalad,         alt: 'Mr Salad' },
 ];
 
@@ -251,6 +260,11 @@ const clientLogosRow2 = [
   { src: logoShabanaBakery,   alt: 'Shabana Bakery' },
   { src: logoShrutiRestaurant,alt: 'Shruti Restaurant' },
   { src: logoSuryakantSaoji,  alt: 'Suryakant Saoji' },
+  { src: logoChaapGuru,       alt: 'Chaap Guru' },
+  { src: logoNavyasKitchen,   alt: "Navya's Kitchen" },
+  { src: logoGhatesFoodHub,   alt: "Ghate's Food Hub" },
+  { src: logoBombaywala,      alt: 'Bombaywala' },
+  { src: logoRenuRestaurant,  alt: 'Renu Restaurant & Mess' },
 ];
 
 // Each row repeated 4 times so the two 50% translation halves loop seamlessly on any viewport
